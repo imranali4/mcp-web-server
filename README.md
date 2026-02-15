@@ -1,6 +1,13 @@
-# Web Search MCP Server for use with Local LLMs
+# MCP Web Server
 
 A TypeScript MCP (Model Context Protocol) server that provides comprehensive web search capabilities using direct connections (no API keys required) with multiple tools for different use cases.
+
+## Modified Version
+
+This is a modified version of the original [web-search-mcp](https://github.com/mrkrsl/web-search-mcp) repository with enhancements for larger content extraction and OpenWebUI integration.
+
+### Original Credit
+Original repository by Mark Russell ([@mrkrsl](https://github.com/mrkrsl)) - see [original repo](https://github.com/mrkrsl/web-search-mcp) for the base project.
 
 ## Features
 
