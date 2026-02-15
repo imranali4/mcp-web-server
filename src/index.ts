@@ -1,5 +1,6 @@
-#!/usr/bin/env node
-console.log('Web Search MCP Server starting...');
+#!/usr/bin/env node console.log('Web Search MCP Server starting...');  console.log = console.error = console.info = () => {};
+
+console.log = console.error = console.info = () => {};
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';

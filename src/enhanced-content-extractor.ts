@@ -31,33 +31,41 @@ export class EnhancedContentExtractor {
   }
 
   async extractContent(options: ContentExtractionOptions): Promise<string> {
-    const { url } = options;
-    
-    console.log(`[EnhancedContentExtractor] Starting extraction for: ${url}`);
-    
-    // First, try with regular HTTP client (faster)
-    try {
-      const content = await this.extractWithAxios(options);
-      console.log(`[EnhancedContentExtractor] Successfully extracted with axios: ${content.length} chars`);
-      return content;
-    } catch (error) {
-      console.log(`[EnhancedContentExtractor] Axios failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
-      
-      // Check if this looks like a case where browser would help
-      if (this.shouldUseBrowser(error, url)) {
-        console.log(`[EnhancedContentExtractor] Falling back to headless browser for: ${url}`);
-        try {
-          const content = await this.extractWithBrowser(options);
-          console.log(`[EnhancedContentExtractor] Successfully extracted with browser: ${content.length} chars`);
-          return content;
-        } catch (browserError) {
-          console.error(`[EnhancedContentExtractor] Browser extraction also failed:`, browserError);
-          throw new Error(`Both axios and browser extraction failed for ${url}`);
+    const { url, timeout = this.defaultTimeout } = options; // Ensure timeout is available
+
+    console.log(`[EnhancedContentExtractor] Starting extraction for: ${url} with timeout ${timeout}ms`);
+
+    const extractionAttempt = async (): Promise<string> => {
+      // First, try with regular HTTP client (faster)
+      try {
+        const content = await this.extractWithAxios(options);
+        console.log(`[EnhancedContentExtractor] Successfully extracted with axios: ${content.length} chars`);
+        return content;
+      } catch (error) {
+        console.log(`[EnhancedContentExtractor] Axios failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+
+        // Check if this looks like a case where browser would help
+        if (this.shouldUseBrowser(error, url)) {
+          console.log(`[EnhancedContentExtractor] Falling back to headless browser for: ${url}`);
+          try {
+            const content = await this.extractWithBrowser(options);
+            console.log(`[EnhancedContentExtractor] Successfully extracted with browser: ${content.length} chars`);
+            return content;
+          } catch (browserError) {
+            console.error(`[EnhancedContentExtractor] Browser extraction also failed:`, browserError);
+            throw new Error(`Both axios and browser extraction failed for ${url}`);
+          }
+        } else {
+          throw error;
         }
-      } else {
-        throw error;
       }
-    }
+    };
+
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error(`Overarching content extraction timeout after ${timeout}ms for ${url}`)), timeout);
+    });
+
+    return Promise.race([extractionAttempt(), timeoutPromise]);
   }
 
   private async extractWithAxios(options: ContentExtractionOptions): Promise<string> {
@@ -169,7 +177,7 @@ export class EnhancedContentExtractor {
       try {
         await page.goto(url, { 
           waitUntil: 'domcontentloaded', // Don't wait for all resources
-          timeout: Math.min(timeout, 8000) // Reduced timeout, max 8 seconds
+          timeout: timeout // <-- CHANGE THIS LINE 
         });
       } catch (gotoError) {
         // Handle specific protocol errors
@@ -205,7 +213,7 @@ export class EnhancedContentExtractor {
           
           await http1Page.goto(url, { 
             waitUntil: 'domcontentloaded',
-            timeout: Math.min(timeout, 6000)
+            timeout: timeout // <-- CHANGE THIS LINE
           });
           
           // Quick content extraction
@@ -412,11 +420,11 @@ export class EnhancedContentExtractor {
         // Use a race condition with timeout to prevent hanging
         const extractionPromise = this.extractContent({ 
           url: result.url, 
-          timeout: 6000 // Reduced timeout to 6 seconds per page
+          timeout: this.defaultTimeout // Reduced timeout to 6 seconds per page
         });
         
         const timeoutPromise = new Promise<never>((_, reject) => {
-          setTimeout(() => reject(new Error('Content extraction timeout')), 8000);
+          setTimeout(() => reject(new Error('Content extraction timeout')), this.defaultTimeout + 2000);
         });
         
         const content = await Promise.race([extractionPromise, timeoutPromise]);

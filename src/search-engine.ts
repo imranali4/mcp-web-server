@@ -796,6 +796,7 @@ export class SearchEngine {
 
     // Bing result selectors
     const resultSelectors = [
+      '.b_respl.b_sbText', //NEW
       '.b_algo',     // Main Bing results
       '.b_result',   // Alternative Bing format
       '.b_card'      // Card format
@@ -824,6 +825,7 @@ export class SearchEngine {
         
         // Try multiple title selectors for Bing
         const titleSelectors = [
+          '.b_respl.b_sbText a', //NEW
           'h2 a',           // Standard Bing format
           '.b_title a',     // Alternative format
           'a[data-seid]'    // Bing specific
@@ -844,6 +846,7 @@ export class SearchEngine {
         
         // Try multiple snippet selectors for Bing
         const snippetSelectors = [
+          '.b_respl.b_sbText p', //NEW
           '.b_caption p',           // Standard Bing snippet
           '.b_snippet',             // Alternative format
           '.b_descript',            // Description format

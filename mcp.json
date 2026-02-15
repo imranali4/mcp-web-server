@@ -3,7 +3,7 @@
     "web-search": {
       "command": "node",
       "args": [
-        "/Users/mark/Projects/web-search-mcp/dist/simple-test.js"
+        "/Users/imranali/PROJECTS/DOCKER/MCP/web-search-mcp/dist/test-index.js"
       ]
     }
   }
